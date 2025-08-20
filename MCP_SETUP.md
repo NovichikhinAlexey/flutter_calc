@@ -8,12 +8,25 @@
 
 ## 📦 Установленные MCP серверы
 
-### 1. **websearch-mcp** - Веб-поиск
+### 1. **tavily-mcp** - Умный веб-поиск (Рекомендуется)
+- **Команда**: `tavily-mcp`
+- **Функции**: AI-поиск, техническая документация, RAG
+- **Установка**: `npm install -g tavily-mcp`
+- **API ключ**: Требуется Tavily API ключ
+
+### 2. **brave-search-mcp** - Приватный поиск
+- **Команда**: `brave-search-mcp`
+- **Функции**: Поиск по веб, изображениям, новостям
+- **Установка**: `npm install -g brave-search-mcp`
+- **API ключ**: Требуется Brave Search API ключ
+
+### 3. **websearch-mcp** - Базовый веб-поиск
 - **Команда**: `websearch-mcp`
 - **Функции**: Поиск в интернете, получение актуальной информации
 - **Установка**: `npm install -g websearch-mcp`
+- **API ключ**: Не требуется
 
-### 2. **mcp-server-filesystem** - Работа с файлами
+### 4. **mcp-server-filesystem** - Работа с файлами
 - **Команда**: `mcp-server-filesystem`
 - **Функции**: Чтение, запись, поиск файлов
 - **Установка**: `npm install -g @modelcontextprotocol/server-filesystem`
@@ -25,6 +38,20 @@
 ```json
 {
   "mcpServers": {
+    "tavily-search": {
+      "command": "tavily-mcp",
+      "args": [],
+      "env": {
+        "TAVILY_API_KEY": "your-tavily-api-key-here"
+      }
+    },
+    "brave-search": {
+      "command": "brave-search-mcp",
+      "args": [],
+      "env": {
+        "BRAVE_API_KEY": "your-brave-api-key-here"
+      }
+    },
     "web-search": {
       "command": "websearch-mcp",
       "args": [],
@@ -32,12 +59,24 @@
     },
     "filesystem": {
       "command": "mcp-server-filesystem",
-      "args": ["--root", "."],
+      "args": ["."],
       "env": {}
     }
   }
 }
 ```
+
+## 🔑 Получение API ключей
+
+### **Tavily API (Рекомендуется):**
+1. Перейдите на [tavily.com](https://tavily.com)
+2. Зарегистрируйтесь и получите бесплатный API ключ
+3. Вставьте ключ в `TAVILY_API_KEY`
+
+### **Brave Search API:**
+1. Перейдите на [brave.com/search/api](https://brave.com/search/api)
+2. Зарегистрируйтесь и получите API ключ
+3. Вставьте ключ в `BRAVE_API_KEY`
 
 ## 🔧 Настройка в Cursor
 
@@ -56,11 +95,23 @@
 
 ## 🎯 Возможности после настройки
 
-### **Веб-поиск:**
-- Поиск документации Flutter/Dart
-- Получение актуальной информации о пакетах
-- Поиск решений проблем
-- Анализ трендов в разработке
+### **Умный поиск (Tavily):**
+- AI-поиск технической документации
+- RAG (Retrieval-Augmented Generation)
+- Качественные результаты для разработчиков
+- Понимание контекста запросов
+
+### **Приватный поиск (Brave):**
+- Поиск по веб, изображениям, новостям
+- Без отслеживания и рекламы
+- Хорошо для технической документации
+- Множественные источники информации
+
+### **Базовый поиск (WebSearch):**
+- Поиск в интернете
+- Получение актуальной информации
+- Работает без API ключей
+- Универсальный поиск
 
 ### **Работа с файлами:**
 - Анализ структуры проекта
@@ -89,6 +140,12 @@
 
 ### **Проверка установки:**
 ```bash
+# Проверка tavily-mcp
+tavily-mcp --help
+
+# Проверка brave-search-mcp
+brave-search-mcp --help
+
 # Проверка websearch-mcp
 websearch-mcp --help
 
@@ -98,6 +155,8 @@ mcp-server-filesystem --help
 
 ### **Обновление серверов:**
 ```bash
+npm update -g tavily-mcp
+npm update -g brave-search-mcp
 npm update -g websearch-mcp
 npm update -g @modelcontextprotocol/server-filesystem
 ```

@@ -1,5 +1,19 @@
 {
   "mcpServers": {
+    "tavily-search": {
+      "command": "tavily-mcp",
+      "args": [],
+      "env": {
+        "TAVILY_API_KEY": "your-tavily-api-key-here"
+      }
+    },
+    "brave-search": {
+      "command": "brave-search-mcp",
+      "args": [],
+      "env": {
+        "BRAVE_API_KEY": "your-brave-api-key-here"
+      }
+    },
     "web-search": {
       "command": "websearch-mcp",
       "args": [],
