@@ -1,5 +1,11 @@
 # 🧮 Flutter Calculator App
 
+[![Build Android APK](https://github.com/NovichikhinAlexey/flutter_calc/workflows/Build%20Android%20APK/badge.svg)](https://github.com/NovichikhinAlexey/flutter_calc/actions?query=workflow%3A%22Build+Android+APK%22)
+[![Quality Check](https://github.com/NovichikhinAlexey/flutter_calc/workflows/Quality%20Check/badge.svg)](https://github.com/NovichikhinAlexey/flutter_calc/actions?query=workflow%3A%22Quality+Check%22)
+[![Flutter](https://img.shields.io/badge/Flutter-3.19.0+-blue.svg)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-3.3.0+-blue.svg)](https://dart.dev/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Современное приложение-калькулятор, разработанное на Flutter с использованием Material Design 3.
 
 ## ✨ Особенности
@@ -140,6 +146,28 @@ flutter test
 # Запуск тестов с покрытием
 flutter test --coverage
 ```
+
+## 🚀 CI/CD Pipeline
+
+Проект использует GitHub Actions для автоматизации:
+
+### Автоматическая сборка APK:
+- **При создании релиза** автоматически собираются APK файлы
+- **Проверка качества кода** перед сборкой
+- **Запуск тестов** для проверки функциональности
+- **APK файлы прикрепляются** к релизу для скачивания
+
+### Workflows:
+- **Build Android APK** - сборка APK при релизах
+- **Quality Check** - проверка качества при каждом push/PR
+
+### Поддерживаемые архитектуры:
+- `arm64-v8a` - современные устройства (рекомендуется)
+- `armeabi-v7a` - старые устройства
+- `x86_64` - эмуляторы Intel
+- `universal` - универсальный APK
+
+Подробнее см. [RELEASE_GUIDE.md](RELEASE_GUIDE.md)
 
 ## 📄 Лицензия
 

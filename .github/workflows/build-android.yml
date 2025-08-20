@@ -1,0 +1,114 @@
+name: Build Android APK
+
+on:
+  release:
+    types: [published, created]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number (e.g., 1.2.1)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.0'
+          channel: 'stable'
+          
+      - name: Get Flutter version
+        run: flutter --version
+        
+      - name: Get dependencies
+        run: flutter pub get
+        
+      - name: Analyze code
+        run: flutter analyze
+        
+      - name: Run tests
+        run: flutter test
+        
+      - name: Build APK (Universal)
+        run: flutter build apk --release
+        env:
+          FLUTTER_BUILD_NUMBER: ${{ github.run_number }}
+          
+      - name: Build APK (Split by ABI)
+        run: flutter build apk --split-per-abi --release
+        env:
+          FLUTTER_BUILD_NUMBER: ${{ github.run_number }}
+          
+      - name: Get version from pubspec
+        id: version
+        run: |
+          VERSION=$(grep 'version:' pubspec.yaml | sed 's/version: //')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version from pubspec.yaml: $VERSION"
+          
+      - name: Get release version
+        id: release_version
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            RELEASE_VERSION="${{ github.event.release.tag_name }}"
+          else
+            RELEASE_VERSION="${{ github.event.inputs.version }}"
+          fi
+          echo "release_version=${RELEASE_VERSION#v}" >> $GITHUB_OUTPUT
+          echo "Release version: ${RELEASE_VERSION#v}"
+          
+      - name: Rename APK files
+        run: |
+          # Rename universal APK
+          mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/Calculator-v${RELEASE_VERSION#v}-universal.apk"
+          
+          # Rename split APKs
+          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "build/app/outputs/flutter-apk/Calculator-v${RELEASE_VERSION#v}-arm64-v8a.apk"
+          mv build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "build/app/outputs/flutter-apk/Calculator-v${RELEASE_VERSION#v}-armeabi-v7a.apk"
+          mv build/app/outputs/flutter-apk/app-x86_64-release.apk "build/app/outputs/flutter-apk/Calculator-v${RELEASE_VERSION#v}-x86_64.apk"
+          
+          echo "APK files renamed successfully"
+          
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apks-v${{ steps.release_version.outputs.release_version }}
+          path: |
+            build/app/outputs/flutter-apk/Calculator-v${{ steps.release_version.outputs.release_version }}-*.apk
+          retention-days: 30
+          
+      - name: Create Release Assets (if release)
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            build/app/outputs/flutter-apk/Calculator-v${{ steps.release_version.outputs.release_version }}-*.apk
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Build Summary
+        run: |
+          echo "🎉 Build completed successfully!"
+          echo "📱 APK files generated:"
+          echo "  - Calculator-v${{ steps.release_version.outputs.release_version }}-universal.apk"
+          echo "  - Calculator-v${{ steps.release_version.outputs.release_version }}-arm64-v8a.apk"
+          echo "  - Calculator-v${{ steps.release_version.outputs.release_version }}-armeabi-v7a.apk"
+          echo "  - Calculator-v${{ steps.release_version.outputs.release_version }}-x86_64.apk"
+          echo "📦 Version: ${{ steps.release_version.outputs.release_version }}"
+          echo "🏗️ Build number: ${{ github.run_number }}"
