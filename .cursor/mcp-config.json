@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "web-search": {
+      "command": "websearch-mcp",
+      "args": [],
+      "env": {}
+    },
+    "filesystem": {
+      "command": "mcp-server-filesystem",
+      "args": ["."],
+      "env": {}
+    }
+  }
+}
